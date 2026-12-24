@@ -425,6 +425,432 @@ const LSKEY = 'tnx_cashier_v1';
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const money = n => {
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<title>كاشير جزارة تيرانيكس</title>
+<meta name="theme-color" content="#0b6b3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="كاشير تيرانيكس">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --green:#0b6b3a; --green-d:#084d29; --green-l:#e7f3ec;
+  --gold:#c9a227; --bg:#f4f6f4; --card:#fff; --ink:#12211a; --muted:#6b7a70;
+  --line:#dfe6e1; --red:#b3261e; --shadow:0 2px 10px rgba(16,40,26,.08);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+  font-size:16px; line-height:1.45; overscroll-behavior-y:contain;
+}
+button,input,select,textarea{font-family:inherit; font-size:16px; color:inherit}
+button{cursor:pointer; border:0; background:none; touch-action:manipulation}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+/* ---------- top bar ---------- */
+.top{
+  position:sticky; top:0; z-index:30; background:var(--green); color:#fff;
+  padding:10px 14px; display:flex; align-items:center; gap:10px;
+  box-shadow:0 2px 8px rgba(0,0,0,.12);
+}
+.top .brand{font-weight:800; font-size:17px; letter-spacing:.2px}
+.top .brand small{display:block; font-weight:500; font-size:11.5px; opacity:.8; letter-spacing:0}
+.top .day{margin-inline-start:auto; text-align:center; font-size:11.5px; opacity:.9; line-height:1.2}
+.top .day b{display:block; font-size:15px; font-weight:800; opacity:1; color:#f6e6a8}
+
+/* ---------- nav ---------- */
+.nav{
+  position:sticky; top:56px; z-index:29; display:flex; background:var(--card);
+  border-bottom:1px solid var(--line);
+}
+.nav button{flex:1; padding:11px 4px; font-size:14.5px; font-weight:700; color:var(--muted); border-bottom:3px solid transparent}
+.nav button.on{color:var(--green); border-bottom-color:var(--green); background:var(--green-l)}
+
+/* ---------- sell view ---------- */
+.searchwrap{padding:10px 12px 6px; background:var(--bg); position:sticky; top:100px; z-index:20}
+.searchbox{display:flex; align-items:center; gap:8px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:0 12px; box-shadow:var(--shadow)}
+.searchbox input{flex:1; border:0; outline:0; padding:12px 0; background:transparent; min-width:0}
+.searchbox .clr{color:var(--muted); font-size:20px; padding:6px 2px; display:none}
+.searchbox.has .clr{display:block}
+
+.cats{display:flex; gap:8px; overflow-x:auto; padding:4px 12px 10px; scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats button{
+  flex:0 0 auto; padding:8px 14px; border-radius:999px; background:var(--card);
+  border:1px solid var(--line); font-size:14px; font-weight:700; color:#33463c; white-space:nowrap;
+}
+.cats button.on{background:var(--green); color:#fff; border-color:var(--green)}
+
+.grid{display:grid; grid-template-columns:1fr 1fr; gap:9px; padding:0 12px 130px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
+.item{
+  background:var(--card); border:1px solid var(--line); border-radius:14px; padding:11px 11px 10px;
+  text-align:right; display:flex; flex-direction:column; justify-content:flex-start; gap:8px; min-height:80px; box-shadow:var(--shadow);
+  transition:transform .06s ease;
+}
+.item:active{transform:scale(.97)}
+.item .nm{font-size:14.5px; font-weight:700; line-height:1.3; flex:0 0 auto}
+.item .pr{font-size:15px; font-weight:800; color:var(--green); display:flex; align-items:baseline; gap:4px}
+.item .pr span{font-size:11px; font-weight:600; color:var(--muted)}
+.item .pr span.unit-pc{color:var(--gold)}
+.empty{padding:30px 16px; text-align:center; color:var(--muted); font-size:14px}
+
+/* ---------- cart bar ---------- */
+.cartbar{
+  position:fixed; inset-inline:0; bottom:0; z-index:40; padding:10px 12px calc(10px + var(--safe-b));
+  background:linear-gradient(to top, rgba(244,246,244,.98), rgba(244,246,244,.85));
+  display:flex; gap:10px; align-items:stretch; pointer-events:none;
+}
+.cartbar .inner{
+  flex:1; background:var(--green); color:#fff; border-radius:16px; padding:12px 14px;
+  display:flex; align-items:center; gap:10px; box-shadow:0 6px 18px rgba(11,107,58,.3); pointer-events:auto;
+}
+.cartbar .inner[disabled]{opacity:.45; box-shadow:none}
+.cartbar .cnum{background:rgba(255,255,255,.18); border-radius:10px; min-width:30px; height:30px; display:grid; place-items:center; font-weight:800; font-size:14px}
+.cartbar .ctot{font-weight:800; font-size:17px; margin-inline-start:auto}
+.cartbar .ctot small{font-weight:600; font-size:11px; opacity:.85; margin-inline-start:3px}
+
+/* ---------- sheets ---------- */
+.scrim{position:fixed; inset:0; background:rgba(8,25,16,.45); z-index:50; opacity:0; pointer-events:none; transition:opacity .18s}
+.scrim.open{opacity:1; pointer-events:auto}
+.sheet{
+  position:fixed; inset-inline:0; bottom:0; z-index:51; background:var(--card);
+  border-radius:20px 20px 0 0; padding:14px 14px calc(14px + var(--safe-b));
+  transform:translateY(103%); transition:transform .22s ease; max-height:92vh; overflow-y:auto;
+  box-shadow:0 -8px 30px rgba(0,0,0,.18);
+}
+.sheet.open{transform:translateY(0)}
+.sheet .hd{display:flex; align-items:center; gap:10px; margin-bottom:12px}
+.sheet .hd h3{margin:0; font-size:17px; font-weight:800; flex:1; line-height:1.3}
+.sheet .hd .x{width:36px; height:36px; border-radius:50%; background:var(--bg); display:grid; place-items:center; font-size:20px; color:var(--muted); flex:0 0 auto}
+.sheet .sub{color:var(--muted); font-size:13px; margin-top:-8px; margin-bottom:12px}
+
+/* qty sheet */
+.pricerow{display:flex; gap:10px; margin-bottom:10px}
+.field{flex:1; background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:8px 12px}
+.field label{display:block; font-size:11.5px; color:var(--muted); font-weight:700; margin-bottom:2px}
+.field input{border:0; background:transparent; outline:0; width:100%; font-size:18px; font-weight:800; padding:2px 0}
+.qdisp{
+  background:var(--green-l); border:1px solid #cfe6d9; border-radius:14px; padding:12px 16px; margin-bottom:10px;
+  display:flex; align-items:center; gap:10px;
+}
+.qdisp .q{font-size:30px; font-weight:800; color:var(--green-d); letter-spacing:-.5px; flex:1; text-align:left; direction:ltr}
+.qdisp .q small{font-size:14px; font-weight:700; color:var(--green); margin-inline-start:6px; letter-spacing:0}
+.qdisp .lbl{font-size:12px; font-weight:700; color:var(--green)}
+.quick{display:flex; gap:7px; overflow-x:auto; padding-bottom:10px; scrollbar-width:none}
+.quick::-webkit-scrollbar{display:none}
+.quick button{flex:0 0 auto; padding:9px 14px; border-radius:10px; background:var(--bg); border:1px solid var(--line); font-weight:800; font-size:15px; min-width:52px}
+.quick button:active{background:var(--green-l)}
+.keypad{display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-bottom:10px}
+.keypad button{padding:15px 0; border-radius:12px; background:var(--bg); border:1px solid var(--line); font-size:21px; font-weight:800}
+.keypad button:active{background:#e6ebe7}
+.keypad button.fn{font-size:17px; color:var(--muted)}
+.linetot{display:flex; justify-content:space-between; align-items:center; padding:10px 4px; font-weight:800; font-size:17px}
+.linetot span:last-child{color:var(--green); font-size:22px}
+
+.btn{display:block; width:100%; padding:15px; border-radius:14px; font-size:17px; font-weight:800; text-align:center}
+.btn.primary{background:var(--green); color:#fff}
+.btn.primary:active{background:var(--green-d)}
+.btn.ghost{background:var(--bg); border:1px solid var(--line); color:var(--ink)}
+.btn.danger{background:#fdecea; color:var(--red); border:1px solid #f6d2ce}
+.btn[disabled]{opacity:.4}
+.row2{display:flex; gap:9px}
+.row2 .btn{flex:1}
+
+/* cart sheet */
+.cline{display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--line)}
+.cline .info{flex:1; min-width:0}
+.cline .info b{display:block; font-size:14.5px; font-weight:700; line-height:1.3}
+.cline .info i{font-style:normal; font-size:12.5px; color:var(--muted)}
+.cline .amt{font-weight:800; font-size:15px; color:var(--green); white-space:nowrap}
+.cline .del{width:34px; height:34px; border-radius:10px; background:#fdecea; color:var(--red); display:grid; place-items:center; font-size:17px; flex:0 0 auto}
+.totrow{display:flex; justify-content:space-between; padding:14px 4px 6px; font-size:19px; font-weight:800}
+.totrow b{color:var(--green)}
+
+/* pay */
+.paytot{background:var(--green); color:#fff; border-radius:16px; padding:16px; text-align:center; margin-bottom:14px}
+.paytot .lbl{font-size:13px; opacity:.85}
+.paytot .v{font-size:34px; font-weight:800; letter-spacing:-1px}
+.paytot .v small{font-size:14px; font-weight:600; opacity:.85; margin-inline-start:4px; letter-spacing:0}
+.chips{display:flex; gap:8px; margin-bottom:12px}
+.chips button{flex:1; padding:12px 6px; border-radius:12px; border:1px solid var(--line); background:var(--card); font-weight:700; font-size:14px; color:#33463c}
+.chips button.on{background:var(--green); color:#fff; border-color:var(--green)}
+.chips button.on.gold{background:var(--gold); border-color:var(--gold); color:#3a2f00}
+.inp{width:100%; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:var(--bg); outline:0; margin-bottom:10px}
+
+/* invoices */
+.wrap{padding:12px 12px 130px}
+.card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; box-shadow:var(--shadow); margin-bottom:12px}
+.sumgrid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px}
+.kpi{background:var(--green-l); border-radius:12px; padding:10px 12px}
+.kpi .k{font-size:11.5px; color:#3d5a49; font-weight:700}
+.kpi .v{font-size:20px; font-weight:800; color:var(--green-d)}
+.kpi .v small{font-size:11px; font-weight:600}
+.inv{display:flex; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid var(--line)}
+.inv:last-child{border-bottom:0}
+.inv .l{flex:1; min-width:0}
+.inv .l b{display:block; font-size:14.5px}
+.inv .l i{font-style:normal; font-size:12px; color:var(--muted)}
+.inv .a{font-weight:800; color:var(--green); font-size:15px; white-space:nowrap}
+.seg{display:flex; background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:3px; margin-bottom:12px}
+.seg button{flex:1; padding:9px 4px; border-radius:9px; font-weight:700; font-size:13.5px; color:var(--muted)}
+.seg button.on{background:var(--card); color:var(--green); box-shadow:var(--shadow)}
+h4.sec{font-size:13px; color:var(--muted); margin:16px 4px 8px; font-weight:800}
+
+/* prices */
+.pgroup{margin-bottom:14px}
+.pgroup h4{font-size:14px; margin:0 0 8px; color:var(--green-d)}
+.pitem{display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--line)}
+.pitem .nm{flex:1; font-size:14px; line-height:1.3}
+.pitem .u{font-size:11px; color:var(--muted); display:block}
+.pitem input{width:86px; text-align:center; padding:9px 6px; border-radius:10px; border:1px solid var(--line); background:var(--bg); font-weight:800; outline:0}
+.pitem input.chg{border-color:var(--gold); background:#fdf8e7}
+
+/* toast */
+.toast{position:fixed; inset-inline:0; bottom:calc(84px + var(--safe-b)); z-index:80; display:flex; justify-content:center; pointer-events:none}
+.toast div{background:#12211a; color:#fff; padding:11px 18px; border-radius:999px; font-size:14px; font-weight:700; opacity:0; transform:translateY(8px); transition:all .2s}
+.toast.show div{opacity:1; transform:translateY(0)}
+
+/* receipt modal */
+.rcpt{background:#fff; border:1px dashed #b9c7bf; border-radius:12px; padding:14px; font-size:13.5px; margin:10px 0}
+.rcpt .h{text-align:center; font-weight:800; font-size:16px; margin-bottom:2px}
+.rcpt .c{text-align:center; font-size:11.5px; color:var(--muted); margin-bottom:10px}
+.rcpt table{width:100%; border-collapse:collapse}
+.rcpt td{padding:4px 0; vertical-align:top}
+.rcpt td.n{text-align:left; white-space:nowrap; direction:ltr}
+.rcpt .tot{display:flex; justify-content:space-between; font-weight:800; font-size:16px; border-top:1px solid var(--line); margin-top:8px; padding-top:8px}
+.rcpt .ft{text-align:center; font-size:11.5px; color:var(--muted); margin-top:10px}
+.hint{font-size:12px; color:var(--muted); line-height:1.5; margin:8px 2px}
+[hidden]{display:none !important}
+.printerrow{display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px; margin-top:9px}
+.printerrow .btn{padding:13px 4px; font-size:13.5px}
+#printarea{display:none}
+@media print{
+  html,body{background:#fff !important; margin:0 !important; padding:0 !important}
+  body>*{display:none !important}
+  #printarea{display:block !important; padding:0}
+  #printarea .rcpt{border:0 !important; border-radius:0 !important; padding:0; margin:0 auto; color:#000; background:#fff; line-height:1.35}
+  #printarea .rcpt .h{font-size:14px; color:#000}
+  #printarea .rcpt .c,#printarea .rcpt .ft{color:#000}
+  #printarea .rcpt td{padding:2px 0}
+  #printarea .rcpt .n{text-align:left}
+  #printarea .rcpt .tot{border-top:1px solid #000}
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="brand">جزارة تيرانيكس<small>الكاشير</small></div>
+  <div class="day" id="todayTop"><span id="todayDate">—</span><b id="todayTotal">0</b></div>
+</div>
+
+<nav class="nav">
+  <button id="nav-sell" class="on" data-view="sell">البيع</button>
+  <button id="nav-invoices" data-view="invoices">الفواتير</button>
+  <button id="nav-prices" data-view="prices">الأسعار</button>
+</nav>
+
+<!-- ============ SELL ============ -->
+<section id="view-sell">
+  <div class="searchwrap">
+    <div class="searchbox" id="searchbox">
+      <span style="color:var(--muted)">⌕</span>
+      <input id="q" type="search" placeholder="ابحث عن صنف…" autocomplete="off">
+      <button class="clr" id="qclr">×</button>
+    </div>
+  </div>
+  <div class="cats" id="cats"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<!-- ============ INVOICES ============ -->
+<section id="view-invoices" hidden>
+  <div class="wrap">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <b style="font-size:15px">ملخص اليوم</b>
+        <span id="sumDate" style="font-size:12px;color:var(--muted)"></span>
+      </div>
+      <div class="sumgrid">
+        <div class="kpi"><div class="k">إجمالي المبيعات</div><div class="v"><span id="sumTotal">0</span> <small>ج.م</small></div></div>
+        <div class="kpi"><div class="k">عدد الفواتير</div><div class="v" id="sumCount">0</div></div>
+      </div>
+      <div id="sumPays" class="hint"></div>
+    </div>
+
+    <div class="seg" id="invSeg">
+      <button class="on" data-range="today">اليوم</button>
+      <button data-range="week">آخر ٧ أيام</button>
+      <button data-range="all">الكل</button>
+    </div>
+    <div class="card" id="invList"></div>
+  </div>
+</section>
+
+<!-- ============ PRICES ============ -->
+<section id="view-prices" hidden>
+  <div class="wrap">
+    <div class="card">
+      <b style="font-size:15px">أسعار البيع</b>
+      <div class="hint">غيّر أي سعر واكتب الرقم الجديد، بيتحفظ فورًا على الجهاز. الأصناف اللي سعرها متغيّر عن كتالوج الافتتاح بتبان بالذهبي.</div>
+      <div class="row2" style="margin-top:10px">
+        <button class="btn ghost" id="resetPrices">استعادة أسعار الكتالوج</button>
+      </div>
+    </div>
+    <div id="priceList"></div>
+
+    <div class="card" style="margin-top:6px">
+      <b style="font-size:15px">نسخة احتياطية</b>
+      <div class="hint">الفواتير محفوظة على الجهاز ده بس. نزّل نسخة كل يوم بعد القفل عشان متضيعش لو حصل حاجة للموبايل.</div>
+      <div class="row2" style="margin-top:10px">
+        <button class="btn ghost" id="exportBtn">تنزيل نسخة</button>
+        <button class="btn ghost" id="importBtn">استرجاع نسخة</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <div class="hint" id="storeInfo" style="margin-top:12px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CART BAR ============ -->
+<div class="cartbar" id="cartbar">
+  <button class="inner" id="cartBtn" disabled>
+    <span class="cnum" id="cartCount">0</span>
+    <span>السلة</span>
+    <span class="ctot"><span id="cartTotal">0</span><small>ج.م</small></span>
+  </button>
+</div>
+
+<div class="scrim" id="scrim"></div>
+
+<!-- ============ QTY SHEET ============ -->
+<div class="sheet" id="qtySheet">
+  <div class="hd">
+    <h3 id="qsName">—</h3>
+    <button class="x" data-close="qtySheet">×</button>
+  </div>
+  <div class="sub" id="qsSub"></div>
+
+  <div class="qdisp">
+    <div class="lbl" id="qsUnitLbl">الكمية</div>
+    <div class="q"><span id="qsQty">0</span><small id="qsUnitSuffix">كجم</small></div>
+  </div>
+
+  <div class="quick" id="qsQuick"></div>
+
+  <div class="keypad" id="qsPad">
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+    <button data-k="." class="fn">٫</button><button data-k="0">0</button><button data-k="del" class="fn">⌫</button>
+  </div>
+
+  <div class="pricerow">
+    <div class="field">
+      <label>سعر البيع (ج.م)</label>
+      <input id="qsPrice" type="number" inputmode="decimal" step="0.5" min="0">
+    </div>
+  </div>
+
+  <div class="linetot"><span>الإجمالي</span><span><span id="qsTotal">0</span> ج.م</span></div>
+  <div class="row2">
+    <button class="btn ghost" data-close="qtySheet">إلغاء</button>
+    <button class="btn primary" id="qsAdd">أضف للسلة</button>
+  </div>
+</div>
+
+<!-- ============ CART SHEET ============ -->
+<div class="sheet" id="cartSheet">
+  <div class="hd">
+    <h3>السلة</h3>
+    <button class="x" data-close="cartSheet">×</button>
+  </div>
+  <div id="cartLines"></div>
+  <div class="totrow"><span>الإجمالي</span><b><span id="cartSheetTotal">0</span> ج.م</b></div>
+  <div class="row2" style="margin-top:8px">
+    <button class="btn ghost" id="clearCart">تفريغ</button>
+    <button class="btn primary" id="toPay">تحصيل</button>
+  </div>
+</div>
+
+<!-- ============ PAY SHEET ============ -->
+<div class="sheet" id="paySheet">
+  <div class="hd">
+    <h3>تحصيل</h3>
+    <button class="x" data-close="paySheet">×</button>
+  </div>
+  <div class="paytot">
+    <div class="lbl">المطلوب</div>
+    <div class="v"><span id="payTotal">0</span><small>ج.م</small></div>
+  </div>
+  <div class="chips" id="payChips">
+    <button class="on" data-pay="كاش">كاش</button>
+    <button data-pay="فودافون كاش">فودافون كاش</button>
+    <button data-pay="إنستاباي">إنستاباي</button>
+  </div>
+  <div class="pricerow">
+    <div class="field">
+      <label>خصم (ج.م)</label>
+      <input id="payDiscount" type="number" inputmode="decimal" min="0" step="1" value="0">
+    </div>
+  </div>
+  <input class="inp" id="payCustomer" placeholder="اسم العميل (اختياري)">
+  <input class="inp" id="payNote" placeholder="ملاحظة (اختياري)">
+  <button class="btn primary" id="saveInv" style="margin-top:6px">حفظ الفاتورة</button>
+</div>
+
+<!-- ============ RECEIPT SHEET ============ -->
+<div class="sheet" id="rcptSheet">
+  <div class="hd">
+    <h3 id="rcptTitle">تم الحفظ</h3>
+    <button class="x" data-close="rcptSheet">×</button>
+  </div>
+  <div id="rcptBody"></div>
+  <div class="row2" style="margin-top:6px">
+    <button class="btn ghost" id="shareBtn">مشاركة</button>
+  </div>
+  <div class="printerrow">
+    <button class="btn ghost" data-print="58">طباعة 58mm</button>
+    <button class="btn ghost" data-print="80">طباعة 80mm</button>
+    <button class="btn ghost" data-print="a4">طباعة A4</button>
+  </div>
+  <div class="hint" style="text-align:center;margin-top:7px">لو الطابعة حرارية اختار مقاس ورقها قبل الطباعة</div>
+  <button class="btn primary" id="newSale" style="margin-top:9px">فاتورة جديدة</button>
+  <button class="btn danger" id="delInv" hidden style="margin-top:9px">حذف الفاتورة</button>
+</div>
+
+<div class="toast" id="toast"><div></div></div>
+<div id="printarea"></div>
+
+<script>
+const CATALOG = [{"code":"MT-01","name":"لحم كندوز مشفي (أحمر صافي)","unit":"kg","price":500.0,"g":"لحوم بلدي"},{"code":"MT-02","name":"لحم كندوز بعظم","unit":"kg","price":420.0,"g":"لحوم بلدي"},{"code":"MT-03","name":"لحم بتلو / صغير (مشفي أو بعظم)","unit":"kg","price":530.0,"g":"لحوم بلدي"},{"code":"MT-04","name":"عرق فلتو","unit":"kg","price":700.0,"g":"لحوم بلدي"},{"code":"MT-05","name":"عرق تربيانكو","unit":"kg","price":530.0,"g":"لحوم بلدي"},{"code":"MT-06","name":"إنتركوت / ريب آي بلدي","unit":"kg","price":500.0,"g":"لحوم بلدي"},{"code":"MT-07","name":"موزة بلدي (بعظم / مشفية)","unit":"kg","price":500.0,"g":"لحوم بلدي"},{"code":"MT-08","name":"وش فخدة / سن","unit":"kg","price":500.0,"g":"لحوم بلدي"},{"code":"MT-09","name":"كباب حلة (رقبة / كتف)","unit":"kg","price":500.0,"g":"لحوم بلدي"},{"code":"MT-10","name":"مفروم بلدي (نسبة دهن عادية)","unit":"kg","price":420.0,"g":"لحوم بلدي"},{"code":"MT-11","name":"مفروم أحمر (قليل الدهن)","unit":"kg","price":480.0,"g":"لحوم بلدي"},{"code":"MT-12","name":"كوارع بلدي","unit":"pc","price":300.0,"g":"لحوم بلدي"},{"code":"MT-13","name":"لسان / عكاوي / مخ","unit":"kg","price":400.0,"g":"لحوم بلدي"},{"code":"MT-14","name":"كبدة بلدي (شرائح / عصافيري)","unit":"kg","price":495.0,"g":"لحوم بلدي"},{"code":"MT-15","name":"كلاوي وقلب بلدي","unit":"kg","price":280.0,"g":"لحوم بلدي"},{"code":"MT-16","name":"لية ضاني / دهن بلدي","unit":"kg","price":450.0,"g":"لحوم بلدي"},{"code":"MT-17","name":"طحال","unit":"kg","price":220.0,"g":"لحوم بلدي"},{"code":"MT-18","name":"رئة (سودة)","unit":"kg","price":150.0,"g":"لحوم بلدي"},{"code":"MT-19","name":"كرشة منظفة","unit":"kg","price":200.0,"g":"لحوم بلدي"},{"code":"MT-20","name":"عظام للشوربة","unit":"kg","price":60.0,"g":"لحوم بلدي"},{"code":"MT-21","name":"راس بتلو كاملة","unit":"pc","price":1200.0,"g":"لحوم بلدي"},{"code":"MT-22","name":"شحم/لية بقري","unit":"kg","price":210.0,"g":"لحوم بلدي"},{"code":"LM-01","name":"لحم ضاني قائم / مشكل","unit":"kg","price":570.0,"g":"ضاني وماعز"},{"code":"LM-02","name":"ريش ضاني","unit":"kg","price":650.0,"g":"ضاني وماعز"},{"code":"LM-03","name":"فخذة ضاني (سليمة / مقطعة)","unit":"kg","price":600.0,"g":"ضاني وماعز"},{"code":"LM-04","name":"كتف ضاني","unit":"kg","price":580.0,"g":"ضاني وماعز"},{"code":"LM-05","name":"رقبة ضاني","unit":"kg","price":550.0,"g":"ضاني وماعز"},{"code":"LM-06","name":"لحم ماعز بلدي","unit":"kg","price":480.0,"g":"ضاني وماعز"},{"code":"LM-07","name":"كبدة وقلب ضاني","unit":"kg","price":700.0,"g":"ضاني وماعز"},{"code":"LM-08","name":"راس ضاني كاملة","unit":"pc","price":450.0,"g":"ضاني وماعز"},{"code":"LM-09","name":"كرشة وممبار ضاني","unit":"kg","price":250.0,"g":"ضاني وماعز"},{"code":"LM-10","name":"ضاني مفروم","unit":"kg","price":600.0,"g":"ضاني وماعز"},{"code":"PR-01","name":"سجق بلدي","unit":"kg","price":400.0,"g":"مصنعات"},{"code":"PR-02","name":"ممبار بلدي (محشي / خام)","unit":"kg","price":240.0,"g":"مصنعات"},{"code":"PR-03","name":"برجر لحم بلدي","unit":"kg","price":350.0,"g":"مصنعات"},{"code":"PR-04","name":"كفتة أرز","unit":"kg","price":280.0,"g":"مصنعات"},{"code":"PR-05","name":"كفتة داوود باشا / كرات لحم","unit":"kg","price":380.0,"g":"مصنعات"},{"code":"PR-06","name":"حواوشي جاهز (بالعجين أو أنصاف)","unit":"kg","price":300.0,"g":"مصنعات"},{"code":"PR-07","name":"شاورما لحم متبلة","unit":"kg","price":480.0,"g":"مصنعات"},{"code":"PR-08","name":"بوفتيك متبل جاهز","unit":"kg","price":550.0,"g":"مصنعات"},{"code":"PR-09","name":"مكعبات لحم متبلة (استيك / كباب)","unit":"kg","price":480.0,"g":"مصنعات"},{"code":"PR-10","name":"سجق شرقي حار","unit":"kg","price":420.0,"g":"مصنعات"},{"code":"PR-11","name":"برجر بالجبنة","unit":"kg","price":400.0,"g":"مصنعات"},{"code":"GR-01","name":"كفتة سيخ بلدي","unit":"kg","price":750.0,"g":"مشويات"},{"code":"GR-02","name":"طرب ضاني","unit":"kg","price":750.0,"g":"مشويات"},{"code":"GR-03","name":"كباب لحم بلدي","unit":"kg","price":1000.0,"g":"مشويات"},{"code":"GR-04","name":"ريش ضاني مشوية","unit":"kg","price":1150.0,"g":"مشويات"},{"code":"GR-05","name":"كباب حلة / لحم مشوي","unit":"kg","price":600.0,"g":"مشويات"},{"code":"GR-06","name":"حواوشي مشوي على الفحم","unit":"pc","price":60.0,"g":"مشويات"},{"code":"GR-07","name":"مكس جريل (بوكس / صينية)","unit":"kg","price":950.0,"g":"مشويات"},{"code":"GR-08","name":"عيش بلدي / خبز حواوشي","unit":"pc","price":10.0,"g":"مشويات"},{"code":"GR-09","name":"سلطات ومخللات (طحينة - بابا غنوج - مخلل)","unit":"kg","price":200.0,"g":"مشويات"},{"code":"GR-10","name":"ريش بتلو مشوية","unit":"kg","price":1150.0,"g":"مشويات"},{"code":"GR-11","name":"كبدة مشوية","unit":"kg","price":700.0,"g":"مشويات"},{"code":"GR-12","name":"بوكس مشاوي عائلي","unit":"pc","price":2200.0,"g":"مشويات"}];
+const GROUPS = [
+  {id:'all', label:'الكل'},
+  {id:'لحوم بلدي', label:'لحوم بلدي'},
+  {id:'ضاني وماعز', label:'ضاني وماعز'},
+  {id:'مصنعات', label:'مصنعات'},
+  {id:'مشويات', label:'مشويات'}
+];
+const SHOP = 'جزارة تيرانيكس';
+const ADDR = 'الفلكي - شارع 16 الإصلاح - أمام جراج الزعيري';
+const PHONES = '01299987416 - 01233348218';
+const LSKEY = 'tnx_cashier_v1';
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const money = n => {
   const v = Math.round((Number(n)||0)*100)/100;
   return v.toLocaleString('en-US',{maximumFractionDigits:2});
 };
@@ -437,8 +863,8 @@ const ymd = d => {
   const p = n => String(n).padStart(2,'0');
   return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
 };
-const timeTxt = d => d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
-const dateTxt = d => d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+const timeTxt = d => d.toLocaleTimeString('ar-EG-u-nu-latn',{hour:'2-digit',minute:'2-digit'});
+const dateTxt = d => d.toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long'});
 
 /* ---------- state ---------- */
 let state = loadState();
